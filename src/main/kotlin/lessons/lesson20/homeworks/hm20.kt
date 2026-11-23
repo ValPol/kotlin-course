@@ -1,144 +1,60 @@
-﻿// ============ Задание 11: своё исключение от AssertionError ============
-class CustomAssertionError(message: String) : AssertionError(message)
+package lessons.lesson20.homeworks
+import kotlin.math.absoluteValue
 
-// ============ Задание 12: своё исключение от RuntimeException =========
-class CustomIndexException(e: IndexOutOfBoundsException) :
-    RuntimeException("Произошёл выход за границы коллекции!", e)
+fun Array<Int>.firstLast(): Pair<Int?, Int?> =
+    if (isEmpty()) null to null else this.first() to this.last()
 
-
-// ============ Задание 10: функция с nullable аргументом ================
-fun inspectValue(value: Any?) {
-    try {
-        // 1) NullPointerException
-        val text = value!!.toString()
-
-        // 2) IndexOutOfBoundsException
-        println("Шестой символ: ${text[5]}")
-
-        // 3) ClassCastException
-        val number = value as Int
-
-        // 4) IllegalArgumentException
-        require(number > 0) { "число должно быть положительным" }
-
-        // 5) NumberFormatException
-        val parsed = text.toInt()
-
-        // 6) IllegalStateException
-        check(parsed % 2 == 0) { "число должно быть чётным" }
-    } catch (e: Throwable) {
-        when (e) {
-            is NullPointerException      -> println("Поймали: NullPointerException")
-            is IndexOutOfBoundsException -> println("Поймали: IndexOutOfBoundsException")
-            is ClassCastException        -> println("Поймали: ClassCastException")
-            is IllegalArgumentException  -> println("Поймали: IllegalArgumentException")
-            is NumberFormatException    -> println("Поймали: NumberFormatException")
-            is IllegalStateException    -> println("Поймали: IllegalStateException")
-            else -> println("Поймали что-то непредвиденное: ${e::class.simpleName}")
-        }
-        throw e // прекращаем работу программы
-    }
-    println("Переданный аргумент фантастически хорош!")
+fun <T : Comparable<T>> MutableList<T>.sortedView(ascending: Boolean): List<T> {
+    if (ascending) sort() else sortDescending()
+    return this
 }
+/**
+fun <K, V> Map<K, List<V>?>?.remapIndexed(index: Int): Map<String, V?>? =
+    this?.associate { (key, list) -> key.toString() to list?.getOrNull(index) }
 
-fun recursive(): Int = recursive() + 1 // для StackOverflowError в задании 9
-
-
-// ============================ ОДИН MAIN ================================
 fun main() {
-    println("========== Задание 9 ==========")
+    val map: Map<String, List<Int>?>? =
+        mapOf("one" to listOf(10, 20, 30), "two" to null, "three" to listOf(5))
 
-    // NullPointerException
-    try {
-        val name: String? = null
-        name!!.length
-    } catch (e: NullPointerException) {
-        println("Поймали NullPointerException: ${e.message}")
-    }
+    println(map.remapIndexed(0))    // {one=10, two=null, three=5}
+    println(map.remapIndexed(1))    // {one=20, two=null, three=null} — в "three" нет индекса 1
+    println(map.remapIndexed(10))   // {one=null, two=null, three=null}
+}
+*/
 
-    // IndexOutOfBoundsException
-    try {
-        val list = listOf(1, 2, 3)
-        list[10]
-    } catch (e: IndexOutOfBoundsException) {
-        println("Поймали IndexOutOfBoundsException: ${e.message}")
-    }
+fun Number.within(other: Number, deviation: Number): Boolean =
+    (toDouble() - other.toDouble()).absoluteValue <= deviation.toDouble()
 
-    // ClassCastException
-    try {
-        val value: Any = "это строка"
-        value as Int
-    } catch (e: ClassCastException) {
-        println("Поймали ClassCastException: ${e.message}")
-    }
+fun main() {
+    println(10.within(12, 3))          // true  (|10 - 12| = 2 ≤ 3)
+    println(10.within(15, 3))          // false (5 > 3)
+    println(2.5.within(2, 0.5))        // true  (0.5 ≤ 0.5 — граница включена)
+    println(1L.within(3L, 1L))         // false
+    println((-5).within(-4, 2))        // true  (|−5 − (−4)| = 1 ≤ 2)
+}
 
-    // IllegalArgumentException
-    try {
-        require(5 > 10) { "5 не может быть больше 10" }
-    } catch (e: IllegalArgumentException) {
-        println("Поймали IllegalArgumentException: ${e.message}")
-    }
+fun String.encrypt(base: Int): String = String(map { it + base }.toCharArray())
 
-    // NumberFormatException
-    try {
-        "не число".toInt()
-    } catch (e: NumberFormatException) {
-        println("Поймали NumberFormatException: ${e.message}")
-    }
+fun String.decrypt(base: Int): String = encrypt(-base)
 
-    // IllegalStateException
-    try {
-        val isInitialized = false
-        check(isInitialized) { "объект не инициализирован" }
-    } catch (e: IllegalStateException) {
-        println("Поймали IllegalStateException: ${e.message}")
-    }
 
-    // OutOfMemoryError
-    try {
-        val chunks = mutableListOf<IntArray>()
-        while (true) {
-            chunks.add(IntArray(10_000_000))
-        }
-    } catch (e: OutOfMemoryError) {
-        println("Поймали OutOfMemoryError: ${e.message}")
-    }
+fun main() {
+    val secret = "Kotlin!".encrypt(3)      // "Nrwolq!"
+    println(secret)
+    println(secret.decrypt(3))             // "Kotlin!" — исходная строка
+}
 
-    // StackOverflowError
-    try {
-        recursive()
-    } catch (e: StackOverflowError) {
-        println("Поймали StackOverflowError: ${e.message}")
-    }
-
-    println("\n========== Задание 10 ==========")
-
-    // inspectValue сама перебрасывает исключение наверх (throw e),
-    // поэтому каждый вызов дополнительно гасим, чтобы main дошёл до конца
-    val samples: List<Any?> = listOf(null, "привет", 3.14, -7, 123455, 123456)
-    for (sample in samples) {
-        print("Аргумент $sample -> ")
-        try {
-            inspectValue(sample)
-        } catch (e: Throwable) {
-            println("   (исключение погашено, программа продолжает работу)")
-        }
-    }
-
-    println("\n========== Задание 11 ==========")
-    try {
-        throw CustomAssertionError("Это моё собственное исключение!")
-    } catch (e: CustomAssertionError) {
-        println("Поймали CustomAssertionError: ${e.message}")
-        // без try-catch main просто упал бы с трассировкой стека
-    }
-
-    println("\n========== Задание 12 ==========")
-    try {
-        val list = listOf(1, 2, 3)
-        list[15] // спровоцировали IndexOutOfBoundsException
-    } catch (e: IndexOutOfBoundsException) {
-        println("Поймали IndexOutOfBoundsException: ${e.message}")
-        throw CustomIndexException(e) // выбрасываем свой тип
+fun String.spellWithUsers(users: List<String>) {
+    require(users.isNotEmpty()) { "Нужен хотя бы один ник" }
+    uppercase().forEachIndexed { i, letter ->
+        println(letter)
+        println(users[i % users.size])
     }
 }
+
+fun main() {
+    "Kotlin".spellWithUsers(
+        listOf("@SadNSober_", "@jetBrains", "@kotlinlang", "@korolev", "@jetbrains_kotlin", "@dev_kazan")
+    )
+}
+
