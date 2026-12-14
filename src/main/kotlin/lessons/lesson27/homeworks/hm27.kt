@@ -1,4 +1,4 @@
-﻿package lessons.lesson26.homeworks// ==================== Задание 1 ====================
+﻿package lessons.lesson27.homeworks// ==================== Задание 1 ====================
 
 enum class TestStatus {
     PASSED,
