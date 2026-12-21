@@ -12,6 +12,9 @@ repositories {
 dependencies {
     testImplementation(kotlin("test"))
 }
+dependencies {
+    implementation("com.google.code.gson:gson:2.10.1")
+}
 
 kotlin {
     jvmToolchain(21)
